@@ -24,8 +24,8 @@ The registry auto-syncs every 24 hours. Force a sync anytime with `zi sync`.
 zi <command> [flags]
 
 Commands:
-  list        Browse and install extensions interactively
-  install     Install one or more extensions by name
+  manage      Browse and manage extensions interactively (alias: mgmt)
+  install     Install one or more extensions by name (alias: i)
   remove      Remove an installed extension (aliases: rm, uninstall)
   installed   Show currently installed extensions
   sync        Pull latest from the extensions registry
@@ -35,7 +35,7 @@ Commands:
 
 ```bash
 # Interactive picker — type to filter, space to select, enter to install
-zi list
+zi manage
 
 # Install directly
 zi install kiro sql tokyo-night

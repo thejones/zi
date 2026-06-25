@@ -15,8 +15,9 @@ import (
 )
 
 var listCmd = &cobra.Command{
-	Use:   "list",
-	Short: "Browse and install extensions interactively",
+	Use:     "manage",
+	Aliases: []string{"mgmt"},
+	Short:   "Browse and manage extensions interactively",
 	Long: `Interactive extension browser with filtering and multi-select.
 
 Keys:
@@ -67,15 +68,16 @@ type extItem struct {
 }
 
 type model struct {
-	items     []extItem
-	filtered  []int
-	cursor    int
-	selected  map[int]bool
-	filter    textinput.Model
-	toInstall []string
-	toRemove  []string
-	height    int
-	offset    int
+	items      []extItem
+	filtered   []int
+	cursor     int
+	selected   map[int]bool
+	filter     textinput.Model
+	lastQuery  string
+	toInstall  []string
+	toRemove   []string
+	height     int
+	offset     int
 }
 
 func newModel(items []extItem) model {
@@ -105,8 +107,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tea.KeyMsg:
 		switch msg.String() {
-		case "ctrl+c", "esc", "q":
+		case "ctrl+c", "esc":
 			return m, tea.Quit
+
+		case "q":
+			if m.filter.Value() == "" {
+				return m, tea.Quit
+			}
 
 		case "up", "ctrl+p":
 			if m.cursor > 0 {
@@ -161,15 +168,17 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m *model) applyFilter() {
 	query := strings.ToLower(m.filter.Value())
+	if query == m.lastQuery {
+		return
+	}
+	m.lastQuery = query
 	m.filtered = m.filtered[:0]
 	for i, item := range m.items {
 		if query == "" || strings.Contains(item.name, query) {
 			m.filtered = append(m.filtered, i)
 		}
 	}
-	if m.cursor >= len(m.filtered) {
-		m.cursor = max(0, len(m.filtered)-1)
-	}
+	m.cursor = 0
 	m.offset = 0
 }
 
