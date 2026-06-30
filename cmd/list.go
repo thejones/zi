@@ -68,16 +68,16 @@ type extItem struct {
 }
 
 type model struct {
-	items      []extItem
-	filtered   []int
-	cursor     int
-	selected   map[int]bool
-	filter     textinput.Model
-	lastQuery  string
-	toInstall  []string
-	toRemove   []string
-	height     int
-	offset     int
+	items     []extItem
+	filtered  []int
+	cursor    int
+	selected  map[int]bool
+	filter    textinput.Model
+	lastQuery string
+	toInstall []string
+	toRemove  []string
+	height    int
+	offset    int
 }
 
 func newModel(items []extItem) model {
@@ -141,14 +141,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 
 		case "d":
-			if len(m.filtered) > 0 {
+			if m.filter.Value() == "" && len(m.filtered) > 0 {
 				idx := m.filtered[m.cursor]
 				if m.items[idx].installed {
 					m.toRemove = append(m.toRemove, m.items[idx].name)
 					return m, tea.Quit
 				}
 			}
-			return m, nil
 
 		case "enter":
 			for idx, sel := range m.selected {
