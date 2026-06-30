@@ -15,7 +15,7 @@ var installCmd = &cobra.Command{
 	Use:     "install <extension>...",
 	Aliases: []string{"i"},
 	Short:   "Install one or more extensions by name",
-	Args:  cobra.MinimumNArgs(1),
+	Args:    cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if err := zed.EnsureRepo(); err != nil {
 			return err

@@ -5,12 +5,28 @@ A CLI tool for managing Zed editor extensions from the terminal. Installs extens
 ## Install
 
 ```bash
-cd tools/zi && go install .
+git clone https://github.com/thejones/zi.git
+cd zi
+make install
 ```
 
-Requires Go 1.22+. On first run, `zi` automatically clones the extensions registry to `~/.cache/zi/extensions` (shallow, ~2MB). No manual setup needed.
+Requires Go 1.22+. `make install` configures git hooks, runs checks/tests, and installs the `zi` binary to `$GOPATH/bin`.
 
-To use an existing local clone instead:
+On first run, `zi` automatically clones the extensions registry to `~/.cache/zi/extensions` (shallow, ~2MB). No manual setup needed.
+
+## Development setup
+
+Other make targets:
+
+```bash
+make build   # Build the binary
+make test    # Run all tests
+make fmt     # Format all Go files
+make vet     # Run go vet
+make check   # Run all pre-commit checks manually
+```
+
+To use an existing local clone of the extensions registry instead of the default:
 
 ```bash
 export ZI_EXTENSIONS_REPO="/path/to/zed-industries/extensions"
@@ -68,6 +84,29 @@ Zed picks up the extension on its next filesystem watch cycle (usually instant).
 | Enter | Install selected |
 | d | Remove highlighted (if installed) |
 | Esc/q | Quit |
+
+## Testing
+
+```bash
+# Run all tests
+go test ./...
+
+# Verbose output
+go test ./... -v
+
+# Run only TUI/filtering tests
+go test ./cmd -v -run "Filter|DKey"
+
+# Run only internal/zed package tests
+go test ./internal/zed/... -v
+```
+
+Test files live alongside the packages they test (`*_test.go`):
+
+- `cmd/list_test.go` — TUI model: filtering, cursor navigation, key bindings, selection
+- `internal/zed/manifest_test.go` — TOML manifest parsing and error handling
+- `internal/zed/index_test.go` — JSON index serialization, symlink/directory detection
+- `internal/zed/paths_test.go` — Path helpers, `EnsureRepo` with env var overrides
 
 ## Platform
 
