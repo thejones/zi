@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+echo "==> Running go fmt..."
+UNFMT=$(gofmt -l .)
+if [ -n "$UNFMT" ]; then
+  echo "ERROR: The following files are not formatted:"
+  echo "$UNFMT"
+  echo ""
+  echo "Run 'gofmt -w .' to fix."
+  exit 1
+fi
+
+echo "==> Running go vet..."
+go vet ./...
+
+echo "==> Running tests..."
+go test ./...
+
+echo "==> All checks passed."
